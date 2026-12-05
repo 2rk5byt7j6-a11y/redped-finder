@@ -6,10 +6,8 @@
     <meta name="theme-color" content="#ffffff">
     <meta name="description" content="Finde das passende RedPed-Tuningmodul für dein E-Bike.">
     <title>RedPed Motor-Finder</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=30">
+    <link rel="preload" as="font" type="font/woff2" href="fonts/assistant-latin-wght-normal.woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css?v=31">
   </head>
   <body>
     <main class="finder-shell">
@@ -33,9 +31,42 @@
       <p id="image-dialog-caption"></p>
     </dialog>
 
-    <script src="js/translations.js?v=93"></script>
-    <script src="js/motors.js?v=95"></script>
-    <script src="js/analytics.js?v=1"></script>
-    <script src="js/finder.js?v=108"></script>
+    <script>
+      // Lädt nur die benötigte Sprache (plus Englisch als Rückfall) und danach
+      // den Finder. Alle Dateien laden parallel, laufen aber in dieser Reihenfolge.
+      // Neue Sprache: Datei js/lang/<code>.js anlegen und hier eintragen.
+      window.TRANSLATIONS = {
+        supportedLanguages: {
+          de: "🇩🇪 Deutsch",
+          en: "🇬🇧 English",
+          fr: "🇫🇷 Français",
+          it: "🇮🇹 Italiano",
+          es: "🇪🇸 Español",
+          nl: "🇳🇱 Nederlands",
+          pl: "🇵🇱 Polski",
+          cs: "🇨🇿 Čeština",
+          da: "🇩🇰 Dansk"
+        }
+      };
+
+      (function () {
+        var LANG_VERSION = "94";
+        var supported = window.TRANSLATIONS.supportedLanguages;
+        var requested = new URLSearchParams(window.location.search).get("lang");
+        var language = (requested || navigator.language || "en").toLowerCase().split("-")[0];
+        if (!supported[language]) language = "en";
+
+        var files = ["js/lang/en.js?v=" + LANG_VERSION];
+        if (language !== "en") files.push("js/lang/" + language + ".js?v=" + LANG_VERSION);
+        files.push("js/motors.js?v=95", "js/analytics.js?v=2", "js/finder.js?v=108");
+
+        files.forEach(function (src) {
+          var script = document.createElement("script");
+          script.src = src;
+          script.async = false;
+          document.body.appendChild(script);
+        });
+      })();
+    </script>
   </body>
 </html>

@@ -39,6 +39,9 @@
   let analyticsInitialized = false;
   let finderReady = false;
   let finderViewSent = false;
+  // Der Shop lädt den Finder schon vor dem Hinscrollen. finder_view zählt
+  // deshalb erst, wenn der Finder wirklich im sichtbaren Bereich ist.
+  let finderVisible = window.parent === window || !("IntersectionObserver" in window);
   let queuedEvents = [];
 
   window.dataLayer = window.dataLayer || [];
@@ -180,7 +183,7 @@
   }
 
   function sendFinderView() {
-    if (!finderReady || finderViewSent || analyticsConsent !== true) return;
+    if (!finderReady || !finderVisible || finderViewSent || analyticsConsent !== true) return;
     finderViewSent = true;
     trackFinderEvent("finder_view");
   }
@@ -237,6 +240,16 @@
     requestConsent: requestParentConsent,
     setConsent
   };
+
+  if (!finderVisible) {
+    const visibilityObserver = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      visibilityObserver.disconnect();
+      finderVisible = true;
+      sendFinderView();
+    });
+    visibilityObserver.observe(document.documentElement);
+  }
 
   requestParentConsent();
   window.addEventListener("load", requestParentConsent, { once: true });
